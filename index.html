@@ -260,6 +260,17 @@
             transform: translateX(-50%);
             box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
             z-index: 10;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .ball:hover {
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+            transform: translateX(-50%) scale(1.1);
+        }
+
+        .ball.active {
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
         }
 
         .goalkeeper {
@@ -285,46 +296,183 @@
             transform: translateX(-50%);
         }
 
-        .ball-dragging-indicator {
+        .shot-controls {
             position: absolute;
-            bottom: 10px;
+            bottom: 20px;
             left: 50%;
             transform: translateX(-50%);
-            width: 200px;
-            height: 80px;
-            pointer-events: none;
+            display: none;
+            flex-direction: column;
+            gap: 15px;
             z-index: 20;
+            background: rgba(10, 22, 40, 0.95);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #ffd700;
+            width: 200px;
         }
 
-        .direction-indicator {
-            position: absolute;
-            width: 3px;
-            height: 30px;
-            background: #4a90e2;
-            left: 50%;
-            top: 0;
-            transform: translateX(-50%);
-            transform-origin: center 30px;
+        .shot-controls.active {
+            display: flex;
         }
 
-        .force-bar {
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 60px;
+        .force-control {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .force-label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .force-slider-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .force-slider {
+            flex: 1;
             height: 8px;
+            border-radius: 4px;
             background: #333;
             border: 1px solid #666;
-            border-radius: 4px;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .force-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: linear-gradient(90deg, #4a90e2 0%, #ffd700 100%);
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+        }
+
+        .force-slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: linear-gradient(90deg, #4a90e2 0%, #ffd700 100%);
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+            border: none;
+        }
+
+        .force-value {
+            font-size: 14px;
+            font-weight: bold;
+            color: #4a90e2;
+            min-width: 30px;
+            text-align: right;
+        }
+
+        .angle-control {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .angle-label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .angle-visualization {
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(to bottom, rgba(26, 58, 82, 0.8), rgba(45, 90, 123, 0.8));
+            border: 2px solid #4a90e2;
+            border-radius: 6px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             overflow: hidden;
         }
 
-        .force-fill {
+        .angle-center {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #ffd700;
+            border-radius: 50%;
+            z-index: 3;
+        }
+
+        .angle-arrow {
+            position: absolute;
+            width: 2px;
+            height: 40px;
+            background: #4a90e2;
+            transform-origin: center 40px;
+            z-index: 2;
+        }
+
+        .angle-slider {
+            position: absolute;
+            width: 100%;
             height: 100%;
-            background: linear-gradient(90deg, #4a90e2 0%, #ffd700 100%);
-            width: 0%;
-            transition: width 0.05s linear;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .angle-degrees {
+            font-size: 12px;
+            font-weight: bold;
+            color: #4a90e2;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .shot-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-shoot {
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #4ade80 0%, #22c55e 100%);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-shoot:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(74, 222, 128, 0.6);
+        }
+
+        .btn-cancel {
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #666;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-cancel:hover {
+            background: #888;
         }
 
         /* TELA DE MATCH */
@@ -376,6 +524,7 @@
             gap: 10px;
             margin-top: 15px;
             justify-content: center;
+            flex-wrap: wrap;
         }
 
         .goalkeeper-btn {
@@ -677,17 +826,37 @@
                     </div>
                     <div class="ball" id="ball"></div>
                     <div class="goalkeeper" id="goalkeeper"></div>
-                    <div class="ball-dragging-indicator" id="dragging-indicator" style="display: none;">
-                        <div class="direction-indicator" id="direction-indicator"></div>
-                        <div class="force-bar">
-                            <div class="force-fill" id="force-fill"></div>
+                    
+                    <!-- Controles de chute -->
+                    <div class="shot-controls" id="shot-controls">
+                        <div class="force-control">
+                            <div class="force-label">⚡ FORÇA (0-20)</div>
+                            <div class="force-slider-container">
+                                <input type="range" id="force-slider" class="force-slider" min="0" max="20" value="0" oninput="gameState.updateForce()">
+                                <div class="force-value" id="force-value">0</div>
+                            </div>
+                        </div>
+                        
+                        <div class="angle-control">
+                            <div class="angle-label">🎯 ÂNGULO</div>
+                            <div class="angle-visualization">
+                                <div class="angle-center"></div>
+                                <div class="angle-arrow" id="angle-arrow"></div>
+                                <input type="range" id="angle-slider" class="angle-slider" min="-180" max="180" value="0" oninput="gameState.updateAngle()">
+                            </div>
+                            <div class="angle-degrees" id="angle-degrees">0°</div>
+                        </div>
+                        
+                        <div class="shot-buttons">
+                            <button class="btn-shoot" onclick="gameState.shootBall()">⚽ CHUTAR</button>
+                            <button class="btn-cancel" onclick="gameState.cancelShot()">CANCELAR</button>
                         </div>
                     </div>
                 </div>
 
                 <div id="goalkeeper-choice-container" style="display: none;">
                     <div style="text-align: center; margin-bottom: 10px; font-size: 12px; color: #ffd700; font-weight: bold;">
-                        ESCOLHA A DEFESA
+                        🛡️ ESCOLHA A DEFESA
                     </div>
                     <div class="goalkeeper-choice">
                         <button class="goalkeeper-btn" onclick="gameState.setGoalkeeperChoice('left')">⬅️ ESQUERDA</button>
@@ -761,39 +930,13 @@
                 { id: 14, name: "América Mineiro", stars: 3, goalkeeper: { name: "Goleiro Y", size: 3, speed: 3, punch: 3 }, batting_accuracy: 3 },
                 { id: 15, name: "Bragantino", stars: 3, goalkeeper: { name: "Goleiro Z", size: 3, speed: 3, punch: 3 }, batting_accuracy: 3 },
                 { id: 16, name: "Fortaleza", stars: 3, goalkeeper: { name: "Goleiro A", size: 3, speed: 3, punch: 3 }, batting_accuracy: 3 }
-            ],
-            international_clubs: [
-                { id: 101, name: "Boca Juniors", stars: 8, goalkeeper: { name: "Rossi", size: 8, speed: 7, punch: 8 }, batting_accuracy: 7 },
-                { id: 102, name: "River Plate", stars: 8, goalkeeper: { name: "Armani", size: 8, speed: 8, punch: 8 }, batting_accuracy: 8 },
-                { id: 103, name: "Atlético Nacional", stars: 6, goalkeeper: { name: "Franco Herreros", size: 6, speed: 6, punch: 6 }, batting_accuracy: 6 },
-                { id: 104, name: "Junior Barranquilla", stars: 5, goalkeeper: { name: "Viera", size: 5, speed: 5, punch: 5 }, batting_accuracy: 5 },
-                { id: 105, name: "Colo-Colo", stars: 4, goalkeeper: { name: "Brayan", size: 4, speed: 4, punch: 4 }, batting_accuracy: 4 },
-                { id: 106, name: "Cerro Porteño", stars: 4, goalkeeper: { name: "Silva", size: 4, speed: 4, punch: 4 }, batting_accuracy: 4 },
-                { id: 107, name: "Peñol", stars: 3, goalkeeper: { name: "Goleiro", size: 3, speed: 3, punch: 3 }, batting_accuracy: 3 },
-                { id: 108, name: "Bolívar", stars: 3, goalkeeper: { name: "Goleiro", size: 3, speed: 3, punch: 3 }, batting_accuracy: 3 }
-            ],
-            world_clubs: [
-                { id: 201, name: "Real Madrid", stars: 10, goalkeeper: { name: "Courtois", size: 9, speed: 9, punch: 9 }, batting_accuracy: 9 },
-                { id: 202, name: "Barcelona", stars: 9, goalkeeper: { name: "Ter Stegen", size: 8, speed: 8, punch: 8 }, batting_accuracy: 8 },
-                { id: 203, name: "Bayern", stars: 9, goalkeeper: { name: "Neuer", size: 8, speed: 9, punch: 9 }, batting_accuracy: 8 },
-                { id: 204, name: "PSG", stars: 8, goalkeeper: { name: "Donnarumma", size: 8, speed: 7, punch: 8 }, batting_accuracy: 8 },
-                { id: 205, name: "Liverpool", stars: 8, goalkeeper: { name: "Alisson", size: 7, speed: 8, punch: 8 }, batting_accuracy: 7 },
-                { id: 206, name: "Manchester City", stars: 8, goalkeeper: { name: "Ederson", size: 7, speed: 8, punch: 7 }, batting_accuracy: 8 },
-                { id: 207, name: "Juventus", stars: 7, goalkeeper: { name: "Szczesny", size: 7, speed: 7, punch: 7 }, batting_accuracy: 7 },
-                { id: 208, name: "Milan", stars: 6, goalkeeper: { name: "Maignan", size: 6, speed: 6, punch: 6 }, batting_accuracy: 6 }
-            ],
-            asian_mexican: [
-                { id: 301, name: "Al Hilal", stars: 6, goalkeeper: { name: "Gikiewicz", size: 6, speed: 5, punch: 6 }, batting_accuracy: 5 },
-                { id: 302, name: "Al Nassr", stars: 5, goalkeeper: { name: "Al Owais", size: 5, speed: 5, punch: 5 }, batting_accuracy: 5 },
-                { id: 303, name: "América México", stars: 6, goalkeeper: { name: "Ochoa", size: 6, speed: 6, punch: 6 }, batting_accuracy: 6 },
-                { id: 304, name: "Monterrey", stars: 5, goalkeeper: { name: "Gonzalez", size: 5, speed: 5, punch: 5 }, batting_accuracy: 5 }
             ]
         };
 
         // ==================== GAME STATE ====================
         const gameState = {
             season: 1,
-            currentChampionship: null, // 'national', 'libertadores', 'world'
+            currentChampionship: null,
             playerClub: null,
             playerGems: 0,
             
@@ -803,19 +946,17 @@
             awayTeam: null,
             homeScore: 0,
             awayScore: 0,
-            currentPenalty: 0, // 1-5
-            isPlayerTurn: true, // true = batendo, false = defendendo
+            currentPenalty: 0,
+            isPlayerTurn: true,
             
             // Match rounds
-            homeHistory: [], // [{ shot: 'goal'|'miss'|'save', penalty: 1 }]
+            homeHistory: [],
             awayHistory: [],
             
-            // Drag state
-            isDragging: false,
-            dragStartX: 0,
-            dragStartY: 0,
-            dragEndX: 0,
-            dragEndY: 0,
+            // Shot state
+            shotActive: false,
+            currentForce: 0,
+            currentAngle: 0,
             
             // Goalkeeper choice
             goalkeeperChoice: null,
@@ -826,17 +967,13 @@
 
             // Standings
             nationalStandings: [],
-            libertadoresStandings: [],
-            libertadoresQualified: false,
-            
+
             init() {
                 this.playerClub = null;
                 this.playerGems = 10;
                 this.season = 1;
                 this.currentChampionship = null;
                 this.nationalStandings = [];
-                this.libertadoresStandings = [];
-                this.libertadoresQualified = false;
                 this.golkeeperUpgrades = 0;
                 this.battingUpgrades = 0;
                 this.updateUI();
@@ -861,7 +998,7 @@
             },
 
             selectClub(clubId) {
-                this.playerClub = database.clubs.find(c => c.id === clubId);
+                this.playerClub = JSON.parse(JSON.stringify(database.clubs.find(c => c.id === clubId)));
                 this.initNationalChampionship();
                 this.updateUI();
                 this.saveGame();
@@ -885,20 +1022,10 @@
 
             startNationalMatch() {
                 const standings = this.nationalStandings;
-                const playerRank = standings.findIndex(c => c.id === this.playerClub.id);
-                
-                // Simulate oitavas - cada rodada elimina metade
-                let round = Math.log2(standings.length);
-                
-                // Gera oponente
-                let opponent = this.generateOpponent(standings, this.playerClub);
+                const others = standings.filter(c => c.id !== this.playerClub.id);
+                const opponent = others[Math.floor(Math.random() * others.length)];
                 
                 this.startMatch(this.playerClub, opponent);
-            },
-
-            generateOpponent(standings, playerClub) {
-                const others = standings.filter(c => c.id !== playerClub.id);
-                return others[Math.floor(Math.random() * others.length)];
             },
 
             startMatch(home, away) {
@@ -911,23 +1038,27 @@
                 this.homeHistory = [];
                 this.awayHistory = [];
                 this.goalkeeperChoice = null;
+                this.shotActive = false;
+                this.currentForce = 0;
+                this.currentAngle = 0;
                 
                 this.screen('match-screen');
                 this.updateMatchUI();
-                this.resetField();
+                this.startPenalty();
             },
 
             startPenalty() {
                 this.goalkeeperChoice = null;
                 document.getElementById('goalkeeper-choice-container').style.display = 'none';
+                document.getElementById('shot-controls').classList.remove('active');
                 document.getElementById('action-message').textContent = '';
                 this.resetField();
+                this.shotActive = false;
                 
                 if (this.isPlayerTurn) {
-                    document.getElementById('action-message').textContent = '⚽ PREPARE O CHUTE - Arraste o ponto de bola';
+                    document.getElementById('action-message').textContent = '⚽ CLIQUE NA BOLA para começar o chute';
                 } else {
-                    document.getElementById('action-message').textContent = '🛡️ ESCOLHA SUA DEFESA';
-                    document.getElementById('goalkeeper-choice-container').style.display = 'block';
+                    document.getElementById('action-message').textContent = '⏳ IA está cobrando...';
                 }
             },
 
@@ -939,95 +1070,77 @@
                 ball.style.bottom = '40px';
                 ball.style.left = '50%';
                 ball.style.opacity = '1';
+                ball.classList.remove('active');
                 
                 goalkeeper.style.left = '50%';
                 goalkeeper.style.transform = 'translateX(-50%)';
                 
-                field.addEventListener('mousedown', (e) => this.handleBallDragStart(e));
-                field.addEventListener('mousemove', (e) => this.handleBallDragMove(e));
-                field.addEventListener('mouseup', () => this.handleBallDragEnd());
-                field.addEventListener('touchstart', (e) => this.handleBallDragStart(e));
-                field.addEventListener('touchmove', (e) => this.handleBallDragMove(e));
-                field.addEventListener('touchend', () => this.handleBallDragEnd());
-                
-                this.startPenalty();
+                // Reset sliders
+                document.getElementById('force-slider').value = 0;
+                document.getElementById('angle-slider').value = 0;
+                this.currentForce = 0;
+                this.currentAngle = 0;
+                this.updateForce();
+                this.updateAngle();
             },
 
-            handleBallDragStart(e) {
-                if (!this.isPlayerTurn) return;
+            activateBallClick() {
+                if (!this.isPlayerTurn || this.shotActive) return;
                 
-                const rect = document.getElementById('football-field').getBoundingClientRect();
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-                
-                this.dragStartX = clientX - rect.left;
-                this.dragStartY = clientY - rect.top;
-                this.isDragging = true;
-                document.getElementById('dragging-indicator').style.display = 'block';
+                this.shotActive = true;
+                document.getElementById('ball').classList.add('active');
+                document.getElementById('shot-controls').classList.add('active');
+                document.getElementById('action-message').textContent = 'Ajuste a FORÇA e o ÂNGULO do seu chute';
             },
 
-            handleBallDragMove(e) {
-                if (!this.isDragging || !this.isPlayerTurn) return;
-                
-                const rect = document.getElementById('football-field').getBoundingClientRect();
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-                
-                this.dragEndX = clientX - rect.left;
-                this.dragEndY = clientY - rect.top;
-                
-                const dx = this.dragEndX - this.dragStartX;
-                const dy = this.dragEndY - this.dragStartY;
-                
-                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-                
-                const indicator = document.getElementById('dragging-indicator');
-                indicator.style.transform = `rotate(${angle}deg)`;
-                
-                const force = Math.min(distance / 100, 1);
-                document.getElementById('force-fill').style.width = (force * 100) + '%';
+            updateForce() {
+                this.currentForce = parseInt(document.getElementById('force-slider').value);
+                document.getElementById('force-value').textContent = this.currentForce;
             },
 
-            handleBallDragEnd() {
-                if (!this.isDragging) return;
+            updateAngle() {
+                this.currentAngle = parseInt(document.getElementById('angle-slider').value);
+                document.getElementById('angle-degrees').textContent = this.currentAngle + '°';
                 
-                this.isDragging = false;
-                document.getElementById('dragging-indicator').style.display = 'none';
-                
-                const dx = this.dragEndX - this.dragStartX;
-                const dy = this.dragEndY - this.dragStartY;
-                
-                const distance = Math.sqrt(dx * dx + dy * dy);
-                const force = Math.min(distance / 100, 1);
-                
-                if (force < 0.1) return; // Muito fraco, ignora
-                
-                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
-                this.executePenalty(angle, force);
+                const arrow = document.getElementById('angle-arrow');
+                arrow.style.transform = `rotate(${this.currentAngle}deg)`;
             },
 
-            executePenalty(angle, force) {
-                if (!this.isPlayerTurn) return;
+            shootBall() {
+                if (this.currentForce < 1) {
+                    document.getElementById('action-message').textContent = '⚠️ Força insuficiente! Use pelo menos 1';
+                    return;
+                }
                 
                 this.isPlayerTurn = false;
-                document.getElementById('action-message').textContent = '⏳ Processando...';
+                document.getElementById('shot-controls').classList.remove('active');
+                document.getElementById('ball').classList.remove('active');
+                document.getElementById('action-message').textContent = '⏳ Chutando...';
                 
-                // Calcular direção com erro
-                const playerAccuracy = this.homeTeam.batting_accuracy;
-                const maxError = 15 - (playerAccuracy * 1.5); // Max erro decreases with accuracy
-                const error = (Math.random() - 0.5) * maxError;
-                const finalAngle = angle + error;
+                // Aplicar erro baseado na força
+                const accuracy = this.homeTeam.batting_accuracy;
+                const maxError = 20 - (accuracy * 2); // Maior força = mais erro
+                const forceMultiplier = (this.currentForce / 20);
+                const error = (Math.random() - 0.5) * maxError * forceMultiplier;
+                const finalAngle = this.currentAngle + error;
                 
-                // Simular movimento da bola
-                this.animateBallShot(finalAngle, force, (shotResult) => {
-                    setTimeout(() => {
-                        this.simulateGoalkeeperDefense(shotResult, force);
-                    }, 600);
-                });
+                setTimeout(() => {
+                    this.animateBallShot(finalAngle);
+                }, 300);
             },
 
-            animateBallShot(angle, force, callback) {
+            cancelShot() {
+                this.shotActive = false;
+                document.getElementById('shot-controls').classList.remove('active');
+                document.getElementById('ball').classList.remove('active');
+                document.getElementById('action-message').textContent = '❌ Chute cancelado. Tente novamente!';
+                
+                setTimeout(() => {
+                    this.startPenalty();
+                }, 1000);
+            },
+
+            animateBallShot(angle) {
                 const ball = document.getElementById('ball');
                 const field = document.getElementById('football-field');
                 const rect = field.getBoundingClientRect();
@@ -1035,79 +1148,81 @@
                 const startX = rect.width / 2;
                 const startY = rect.height - 60;
                 
-                const distance = force * 150 + 50;
+                const distance = (this.currentForce / 20) * 200 + 30;
                 const rad = angle * Math.PI / 180;
                 const endX = startX + Math.cos(rad) * distance;
                 const endY = startY - Math.sin(rad) * distance;
                 
-                const duration = 400;
+                const duration = 500;
                 const start = Date.now();
                 
                 const animate = () => {
                     const elapsed = Date.now() - start;
                     const progress = Math.min(elapsed / duration, 1);
                     
-                    ball.style.left = (50 + (endX - rect.width / 2) / rect.width * 100) + '%';
-                    ball.style.bottom = ((startY - endY) * progress + (rect.height - startY)) + 'px';
+                    const currentX = startX + (endX - startX) * progress;
+                    const currentY = startY + (endY - startY) * progress;
+                    
+                    ball.style.left = (currentX / rect.width * 100) + '%';
+                    ball.style.bottom = (rect.height - currentY) + 'px';
                     
                     if (progress < 1) {
                         requestAnimationFrame(animate);
                     } else {
-                        const goalX = endX;
-                        const goalWidth = 120;
-                        const goalStart = (rect.width - goalWidth) / 2;
-                        const goalEnd = goalStart + goalWidth;
-                        
-                        let result = 'goal';
-                        if (goalX < goalStart || goalX > goalEnd || endY > 80) {
-                            result = 'miss';
-                        }
-                        
-                        callback(result);
+                        this.checkShotResult(endX, endY, rect);
                     }
                 };
                 
                 animate();
             },
 
-            simulateGoalkeeperDefense(shotResult, force) {
-                if (shotResult === 'miss') {
-                    this.homeHistory.push({ shot: 'miss', penalty: this.currentPenalty });
-                    this.showMessage('ERROU! ❌');
-                    setTimeout(() => this.nextPenalty(), 1500);
-                    return;
+            checkShotResult(endX, endY, fieldRect) {
+                const goalX = endX;
+                const goalWidth = 120;
+                const goalStart = (fieldRect.width - goalWidth) / 2;
+                const goalEnd = goalStart + goalWidth;
+                
+                let result = 'goal';
+                if (goalX < goalStart || goalX > goalEnd || endY > 80) {
+                    result = 'miss';
                 }
                 
-                // Goleiro escolhe direção aleatória
-                const choices = ['left', 'center', 'right'];
-                const goalkeeperChoice = choices[Math.floor(Math.random() * choices.length)];
-                
-                this.animateGoalkeeperDive(goalkeeperChoice);
-                
-                setTimeout(() => {
-                    let saved = false;
-                    
-                    // Calcular se defendeu
-                    if (goalkeeperChoice === 'center') {
-                        saved = true;
-                    } else if (goalkeeperChoice === 'left' && Math.random() < 0.4) {
-                        saved = true;
-                    } else if (goalkeeperChoice === 'right' && Math.random() < 0.4) {
-                        saved = true;
-                    }
-                    
-                    if (saved) {
-                        this.homeHistory.push({ shot: 'save', penalty: this.currentPenalty });
-                        this.showMessage('DEFESA! 🛡️');
-                        document.getElementById('ball').style.opacity = '0.5';
-                    } else {
-                        this.homeHistory.push({ shot: 'goal', penalty: this.currentPenalty });
-                        this.homeScore++;
-                        this.showMessage('GOL! ⚽');
-                    }
-                    
+                if (result === 'miss') {
+                    this.homeHistory.push({ shot: 'miss', penalty: this.currentPenalty });
+                    document.getElementById('action-message').textContent = '❌ ERROU!';
                     setTimeout(() => this.nextPenalty(), 1500);
-                }, 400);
+                } else {
+                    // Goleiro tenta defender
+                    const choices = ['left', 'center', 'right'];
+                    const goalkeeperChoice = choices[Math.floor(Math.random() * choices.length)];
+                    
+                    this.animateGoalkeeperDive(goalkeeperChoice);
+                    
+                    setTimeout(() => {
+                        let saved = false;
+                        
+                        // Chance de defesa baseada na direção
+                        if (goalkeeperChoice === 'center') {
+                            saved = Math.random() < 0.7;
+                        } else if (goalkeeperChoice === 'left' && Math.random() < 0.35) {
+                            saved = true;
+                        } else if (goalkeeperChoice === 'right' && Math.random() < 0.35) {
+                            saved = true;
+                        }
+                        
+                        if (saved) {
+                            this.homeHistory.push({ shot: 'save', penalty: this.currentPenalty });
+                            document.getElementById('action-message').textContent = '🛡️ DEFESA!';
+                            document.getElementById('ball').style.opacity = '0.5';
+                        } else {
+                            this.homeHistory.push({ shot: 'goal', penalty: this.currentPenalty });
+                            this.homeScore++;
+                            document.getElementById('action-message').textContent = '⚽ GOL!';
+                        }
+                        
+                        setTimeout(() => this.nextPenalty(), 1500);
+                    }, 400);
+                }
             },
 
             animateGoalkeeperDive(direction) {
@@ -1126,13 +1241,14 @@
                 
                 const duration = 300;
                 const start = Date.now();
+                const startX = rect.width / 2;
                 
                 const animate = () => {
                     const elapsed = Date.now() - start;
                     const progress = Math.min(elapsed / duration, 1);
                     const easeProgress = progress < 0.5 ? 2 * progress * progress : -1 + (4 - 2 * progress) * progress;
                     
-                    const currentX = (rect.width / 2) + (targetX - rect.width / 2) * easeProgress;
+                    const currentX = startX + (targetX - startX) * easeProgress;
                     goalkeeper.style.left = (currentX / rect.width * 100) + '%';
                     
                     if (progress < 1) {
@@ -1143,35 +1259,29 @@
                 animate();
             },
 
-            showMessage(msg) {
-                document.getElementById('action-message').textContent = msg;
-            },
-
             nextPenalty() {
                 this.currentPenalty++;
                 this.updateMatchUI();
                 
-                // Verificar se terminou a fase de 5 cobranças
                 if (this.currentPenalty > 5) {
                     this.checkMatchResult();
                     return;
                 }
                 
-                // Alternar turno
                 this.isPlayerTurn = !this.isPlayerTurn;
                 
                 if (this.isPlayerTurn) {
-                    this.resetField();
+                    this.startPenalty();
                 } else {
-                    // IA marca gol ou erra
+                    // IA cobra
                     setTimeout(() => {
-                        const aiResult = Math.random() < (0.6 + this.awayTeam.batting_accuracy * 0.04) ? 'goal' : 'miss';
+                        const aiResult = Math.random() < (0.5 + this.awayTeam.batting_accuracy * 0.05) ? 'goal' : 'miss';
                         
                         if (aiResult === 'goal') {
                             this.awayScore++;
-                            this.showMessage('IA MARCOU! ⚽');
+                            document.getElementById('action-message').textContent = '⚽ IA MARCOU!';
                         } else {
-                            this.showMessage('IA ERROU! ❌');
+                            document.getElementById('action-message').textContent = '❌ IA ERROU!';
                         }
                         
                         this.awayHistory.push({ shot: aiResult, penalty: this.currentPenalty });
@@ -1189,29 +1299,25 @@
                 const awayGoals = this.awayHistory.filter(a => a.shot === 'goal').length;
                 
                 if (homeGoals > awayGoals) {
-                    this.endMatch('win');
+                    this.endMatch('win', homeGoals, awayGoals);
                 } else if (homeGoals < awayGoals) {
-                    this.endMatch('loss');
+                    this.endMatch('loss', homeGoals, awayGoals);
                 } else {
-                    // Morte súbita
                     this.startSuddenDeath();
                 }
             },
 
             startSuddenDeath() {
                 this.currentPenalty = 6;
-                this.showMessage('🔥 MORTE SÚBITA!');
+                document.getElementById('action-message').textContent = '🔥 MORTE SÚBITA!';
                 setTimeout(() => {
                     this.isPlayerTurn = true;
                     this.nextPenalty();
                 }, 1500);
             },
 
-            endMatch(result) {
+            endMatch(result, homeGoals, awayGoals) {
                 this.screen('result-screen');
-                
-                const homeGoals = this.homeHistory.filter(h => h.shot === 'goal').length;
-                const awayGoals = this.awayHistory.filter(a => a.shot === 'goal').length;
                 
                 const resultTitle = document.getElementById('result-title');
                 const resultDetails = document.getElementById('result-details');
@@ -1237,33 +1343,31 @@
 
             setGoalkeeperChoice(choice) {
                 this.goalkeeperChoice = choice;
-                
-                // Update UI
                 document.querySelectorAll('.goalkeeper-btn').forEach(btn => btn.classList.remove('selected'));
                 event.target.classList.add('selected');
                 
-                // Execute defesa
                 setTimeout(() => {
                     document.getElementById('action-message').textContent = '⏳ Processando defesa...';
                     
-                    this.animateGoalkeeperDive(choice);
+                    const choices = ['left', 'center', 'right'];
+                    const aiChoice = choices[Math.floor(Math.random() * choices.length)];
+                    
+                    this.animateGoalkeeperDive(aiChoice);
                     
                     setTimeout(() => {
-                        const shotForce = Math.random() * 0.8 + 0.2;
-                        const shotAngle = Math.random() * 360;
-                        
                         let saved = false;
-                        if (choice === 'center') {
-                            saved = Math.random() < 0.7;
-                        } else {
+                        
+                        if (choice === aiChoice) {
+                            saved = true;
+                        } else if (choice === 'center') {
                             saved = Math.random() < 0.4;
                         }
                         
                         if (saved) {
-                            this.showMessage('DEFESA! 🛡️');
+                            document.getElementById('action-message').textContent = '🛡️ DEFESA!';
                             this.awayHistory.push({ shot: 'save', penalty: this.currentPenalty });
                         } else {
-                            this.showMessage('GOL! ⚽');
+                            document.getElementById('action-message').textContent = '⚽ GOL!';
                             this.awayScore++;
                             this.awayHistory.push({ shot: 'goal', penalty: this.currentPenalty });
                         }
@@ -1277,7 +1381,6 @@
             },
 
             handleResultContinue() {
-                // Lógica para próximo match ou ir para upgrade
                 this.showUpgrades();
             },
 
@@ -1287,27 +1390,27 @@
                 container.innerHTML = `
                     <div class="upgrade-card">
                         <div class="upgrade-title">🧤 Melhoria do Goleiro</div>
-                        <div class="upgrade-description">Aumenta o tamanho, velocidade e força de espalmada do goleiro</div>
+                        <div class="upgrade-description">Aumenta tamanho, velocidade e força de espalmada</div>
                         <div class="upgrade-stats">
                             Nível: ${this.golkeeperUpgrades}<br>
                             Tamanho: +${this.golkeeperUpgrades}<br>
                             Velocidade: +${this.golkeeperUpgrades}
                         </div>
                         <div class="upgrade-footer">
-                            <div class="upgrade-cost">💎 ${this.getUpgradeCost(this.golkeeperUpgrades)}</div>
+                            <div class="upgrade-cost">💎 ${Math.ceil(this.getUpgradeCost(this.golkeeperUpgrades))}</div>
                             <button class="btn-primary btn-small" onclick="gameState.buyUpgrade('goalkeeper')">COMPRAR</button>
                         </div>
                     </div>
                     <div class="upgrade-card">
                         <div class="upgrade-title">⚽ Melhoria dos Batedores</div>
-                        <div class="upgrade-description">Aumenta a precisão e taxa de acerto dos batedores</div>
+                        <div class="upgrade-description">Aumenta precisão e taxa de acerto</div>
                         <div class="upgrade-stats">
                             Nível: ${this.battingUpgrades}<br>
                             Precisão: +${this.battingUpgrades}<br>
                             Acurácia: +${this.battingUpgrades}%
                         </div>
                         <div class="upgrade-footer">
-                            <div class="upgrade-cost">💎 ${this.getUpgradeCost(this.battingUpgrades)}</div>
+                            <div class="upgrade-cost">💎 ${Math.ceil(this.getUpgradeCost(this.battingUpgrades))}</div>
                             <button class="btn-primary btn-small" onclick="gameState.buyUpgrade('batting')">COMPRAR</button>
                         </div>
                     </div>
@@ -1346,7 +1449,7 @@
                 this.screen('standings-screen');
                 const container = document.getElementById('standings-container');
                 
-                const standings = this.nationalStandings.slice(0, 8);
+                const standings = database.clubs.slice(0, 8);
                 container.innerHTML = standings.map((club, idx) => `
                     <div class="standings-row">
                         <div class="standings-position">${idx + 1}</div>
@@ -1372,7 +1475,6 @@
                 }
                 
                 document.getElementById('season-display').textContent = `Temporada ${this.season}`;
-                document.getElementById('championship-display').textContent = this.currentChampionship === 'national' ? 'Copa Nacional' : this.currentChampionship === 'libertadores' ? 'Libertadores' : 'Mundial';
                 document.getElementById('gems-count').textContent = Math.floor(this.playerGems);
             },
 
@@ -1426,6 +1528,13 @@
                 }
             }
         };
+
+        // Event listener para ativar controles ao clicar na bola
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('ball').addEventListener('click', function() {
+                gameState.activateBallClick();
+            });
+        });
 
         // Iniciar jogo
         gameState.init();
