@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penalty Empire</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 600px;
+            height: 100vh;
+            max-height: 800px;
+            background: #0a1628;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
+        }
+
+        .game-header {
+            background: linear-gradient(90deg, #1a3a52 0%, #2d5a7b 100%);
+            padding: 15px;
+            border-bottom: 2px solid #ffd700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .header-left {
+            font-size: 14px;
+        }
+
+        .header-center {
+            text-align: center;
+            flex: 1;
+            font-size: 18px;
+            color: #ffd700;
+        }
+
+        .header-right {
+            font-size: 14px;
+        }
+
+        .gems-display {
+            color: #ffd700;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .game-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* TELA MENU */
+        .menu-screen {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .menu-title {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 250px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #ffd700 0%, #ffed4e 100%);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(90deg, #4a90e2 0%, #357abd 100%);
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(74, 144, 226, 0.6);
+        }
+
+        .btn-small {
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+
+        .btn-danger {
+            background: linear-gradient(90deg, #e74c3c 0%, #c0392b 100%);
+            color: #fff;
+        }
+
+        /* TELA SELEÇÃO DE CLUBE */
+        .clubs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 10px;
+        }
+
+        .club-card {
+            background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%);
+            border: 2px solid #4a90e2;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .club-card:hover {
+            border-color: #ffd700;
+            transform: translateY(-3px);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .club-name {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .club-stars {
+            color: #ffd700;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .club-goalkeeper {
+            font-size: 11px;
+            color: #a8d8ff;
+            line-height: 1.3;
+        }
+
+        /* TELA CAMPO */
+        .football-field {
+            flex: 1;
+            background: linear-gradient(to bottom, #1a472a 0%, #0f2818 100%);
+            border: 3px solid #fff;
+            border-radius: 8px;
+            position: relative;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            overflow: hidden;
+        }
+
+        .goal {
+            position: absolute;
+            width: 120px;
+            height: 80px;
+            border: 3px solid #fff;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .goal-post {
+            position: absolute;
+            width: 3px;
+            height: 80px;
+            background: #fff;
+        }
+
+        .goal-post.left {
+            left: 0;
+        }
+
+        .goal-post.right {
+            right: 0;
+        }
+
+        .goal-bar {
+            position: absolute;
+            width: 120px;
+            height: 3px;
+            background: #fff;
+            top: 0;
+        }
+
+        .net {
+            position: absolute;
+            width: 118px;
+            height: 78px;
+            border: 2px dashed #aaa;
+            bottom: 0;
+            left: 1px;
+        }
+
+        .ball {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle at 30% 30%, #fff, #000);
+            border-radius: 50%;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            z-index: 10;
+        }
+
+        .goalkeeper {
+            position: absolute;
+            width: 30px;
+            height: 50px;
+            background: linear-gradient(90deg, #ff6b35 0%, #ff8c42 100%);
+            border-radius: 50% 50% 40% 40%;
+            bottom: 30px;
+            z-index: 5;
+            transition: left 0.2s ease;
+        }
+
+        .goalkeeper::before {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #000;
+            border-radius: 50%;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .ball-dragging-indicator {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 80px;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .direction-indicator {
+            position: absolute;
+            width: 3px;
+            height: 30px;
+            background: #4a90e2;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+            transform-origin: center 30px;
+        }
+
+        .force-bar {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 8px;
+            background: #333;
+            border: 1px solid #666;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .force-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4a90e2 0%, #ffd700 100%);
+            width: 0%;
+            transition: width 0.05s linear;
+        }
+
+        /* TELA DE MATCH */
+        .match-info {
+            background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            border-left: 4px solid #ffd700;
+        }
+
+        .match-teams {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .team-info {
+            text-align: center;
+        }
+
+        .team-name {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .team-stars {
+            color: #ffd700;
+            font-size: 12px;
+        }
+
+        .vs-text {
+            font-size: 12px;
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .penalty-counter {
+            font-size: 12px;
+            margin-top: 10px;
+            color: #a8d8ff;
+        }
+
+        .goalkeeper-choice {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .goalkeeper-btn {
+            padding: 12px 20px;
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: bold;
+            background: #1a3a52;
+            border: 2px solid #4a90e2;
+            color: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .goalkeeper-btn:hover {
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .goalkeeper-btn.selected {
+            background: #4a90e2;
+            border-color: #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .action-message {
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 10px;
+            min-height: 20px;
+            color: #ffd700;
+        }
+
+        /* TELA DE RESULTADO */
+        .result-screen {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .result-title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .result-win {
+            color: #4ade80;
+        }
+
+        .result-loss {
+            color: #ef4444;
+        }
+
+        .result-details {
+            background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ffd700;
+        }
+
+        .result-detail-line {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .result-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-width: 250px;
+        }
+
+        /* TELA DE UPGRADE */
+        .upgrades-container {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .upgrade-card {
+            background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ffd700;
+        }
+
+        .upgrade-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #ffd700;
+        }
+
+        .upgrade-description {
+            font-size: 12px;
+            color: #a8d8ff;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .upgrade-stats {
+            font-size: 11px;
+            color: #8fa8c8;
+            margin-bottom: 10px;
+        }
+
+        .upgrade-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .upgrade-cost {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        /* TELA DE STANDINGS */
+        .standings-container {
+            flex: 1;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .standings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+            font-size: 13px;
+        }
+
+        .standings-row:last-child {
+            border-bottom: none;
+        }
+
+        .standings-position {
+            font-weight: bold;
+            color: #ffd700;
+            min-width: 30px;
+        }
+
+        .standings-name {
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .standings-points {
+            color: #a8d8ff;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #0a1628;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 400px;
+            border: 2px solid #ffd700;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 15px;
+        }
+
+        .modal-message {
+            font-size: 14px;
+            color: #a8d8ff;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .scroll::-webkit-scrollbar-thumb {
+            background: #4a90e2;
+            border-radius: 3px;
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                max-width: 100%;
+                max-height: 100vh;
+            }
+
+            .menu-title {
+                font-size: 36px;
+            }
+
+            .clubs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="header-left">
+                <div id="season-display">Temporada 1</div>
+                <div id="championship-display">-</div>
+            </div>
+            <div class="header-center">PENALTY EMPIRE</div>
+            <div class="header-right">
+                <div id="team-display">-</div>
+                <div class="gems-display">💎 <span id="gems-count">0</span></div>
+            </div>
+        </div>
+
+        <div class="game-main">
+            <!-- MENU PRINCIPAL -->
+            <div class="screen menu-screen active" id="menu-screen">
+                <div class="menu-title">⚽ PENALTY EMPIRE</div>
+                <div class="menu-buttons">
+                    <button class="btn-primary" onclick="gameState.showClubSelection()">NOVO JOGO</button>
+                    <button class="btn-secondary" onclick="gameState.loadGame()">CONTINUAR</button>
+                    <button class="btn-secondary" onclick="gameState.showStandings()">TABELA</button>
+                </div>
+            </div>
+
+            <!-- SELEÇÃO DE CLUBE -->
+            <div class="screen" id="clubs-screen">
+                <div style="text-align: center; margin-bottom: 15px; font-size: 18px; color: #ffd700; font-weight: bold;">
+                    ESCOLHA SEU CLUBE
+                </div>
+                <div class="clubs-grid" id="clubs-grid"></div>
+            </div>
+
+            <!-- TELA DE MATCH -->
+            <div class="screen" id="match-screen">
+                <div class="match-info">
+                    <div class="match-teams">
+                        <div class="team-info">
+                            <div class="team-name" id="home-team-name">-</div>
+                            <div class="team-stars" id="home-team-stars">⭐ 0</div>
+                        </div>
+                        <div class="vs-text">VS</div>
+                        <div class="team-info">
+                            <div class="team-name" id="away-team-name">-</div>
+                            <div class="team-stars" id="away-team-stars">⭐ 0</div>
+                        </div>
+                    </div>
+                    <div class="penalty-counter" id="penalty-counter">Pênalti 1/5</div>
+                </div>
+
+                <div class="football-field" id="football-field">
+                    <div class="goal">
+                        <div class="goal-post left"></div>
+                        <div class="goal-post right"></div>
+                        <div class="goal-bar"></div>
+                        <div class="net"></div>
+                    </div>
+                    <div class="ball" id="ball"></div>
+                    <div class="goalkeeper" id="goalkeeper"></div>
+                    <div class="ball-dragging-indicator" id="dragging-indicator" style="display: none;">
+                        <div class="direction-indicator" id="direction-indicator"></div>
+                        <div class="force-bar">
+                            <div class="force-fill" id="force-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="goalkeeper-choice-container" style="display: none;">
+                    <div style="text-align: center; margin-bottom: 10px; font-size: 12px; color: #ffd700; font-weight: bold;">
+                        ESCOLHA A DEFESA
+                    </div>
+                    <div class="goalkeeper-choice">
+                        <button class="goalkeeper-btn" onclick="gameState.setGoalkeeperChoice('left')">⬅️ ESQUERDA</button>
+                        <button class="goalkeeper-btn" onclick="gameState.setGoalkeeperChoice('center')">⬇️ CENTRO</button>
+                        <button class="goalkeeper-btn" onclick="gameState.setGoalkeeperChoice('right')">➡️ DIREITA</button>
+                    </div>
+                </div>
+
+                <div class="action-message" id="action-message"></div>
+            </div>
+
+            <!-- TELA DE UPGRADE -->
+            <div class="screen" id="upgrade-screen">
+                <div style="text-align: center; margin-bottom: 15px; font-size: 18px; color: #ffd700; font-weight: bold;">
+                    MELHORIAS DISPONÍVEIS
+                </div>
+                <div class="upgrades-container" id="upgrades-container"></div>
+                <button class="btn-secondary btn-small" style="width: 100%; margin-top: auto;" onclick="gameState.goToMenu()">VOLTAR AO MENU</button>
+            </div>
+
+            <!-- TELA DE CLASSIFICAÇÃO -->
+            <div class="screen" id="standings-screen">
+                <div style="text-align: center; margin-bottom: 15px; font-size: 18px; color: #ffd700; font-weight: bold;">
+                    CLASSIFICAÇÃO
+                </div>
+                <div class="standings-container" id="standings-container"></div>
+                <button class="btn-secondary btn-small" style="width: 100%; margin-top: 15px;" onclick="gameState.goToMenu()">VOLTAR AO MENU</button>
+            </div>
+
+            <!-- TELA DE RESULTADO -->
+            <div class="screen result-screen" id="result-screen">
+                <div class="result-title" id="result-title">VITÓRIA!</div>
+                <div class="result-details" id="result-details"></div>
+                <div class="result-buttons">
+                    <button class="btn-primary" id="result-continue-btn" onclick="gameState.handleResultContinue()">CONTINUAR</button>
+                    <button class="btn-secondary btn-small" onclick="gameState.goToMenu()">MENU</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAIS -->
+    <div class="modal" id="confirmation-modal">
+        <div class="modal-content">
+            <div class="modal-title" id="modal-title">Confirmação</div>
+            <div class="modal-message" id="modal-message">Deseja continuar?</div>
+            <div class="modal-buttons">
+                <button class="btn-primary btn-small" id="modal-confirm-btn">Sim</button>
+                <button class="btn-danger btn-small" onclick="gameState.closeModal()">Não</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATABASE ====================
+        const database = {
+            clubs: [
+                { id: 1, name: "Flamengo", stars: 8, goalkeeper: { name: "Diego Alves", size: 8, speed: 7, punch: 8 }, batting_accuracy: 7 },
+                { id: 2, name: "Palmeiras", stars: 7, goalkeeper: { name: "Weverton", size: 7, speed: 8, punch: 7 }, batting_accuracy: 7 },
+                { id: 3, name: "São Paulo", stars: 6, goalkeeper: { name: "Jandrei", size: 6, speed: 7, punch: 6 }, batting_accuracy: 6 },
+                { id: 4, name: "Corinthians", stars: 6, goalkeeper: { name: "Cassio", size: 7, speed: 6, punch: 7 }, batting_accuracy: 6 },
+                { id: 5, name: "Internacional", stars: 5, goalkeeper: { name: "Marcelo Lomba", size: 5, speed: 6, punch: 5 }, batting_accuracy: 5 },
+                { id: 6, name: "Grêmio", stars: 5, goalkeeper: { name: "Brenno", size: 5, speed: 5, punch: 5 }, batting_accuracy: 5 },
+                { id: 7, name: "Botafogo", stars: 4, goalkeeper: { name: "John", size: 4, speed: 5, punch: 4 }, batting_accuracy: 4 },
+                { id: 8, name: "Vasco", stars: 4, goalkeeper: { name: "Thiago Rodrigues", size: 4, speed: 4, punch: 4 }, batting_accuracy: 4 },
+                { id: 9, name: "Atlético Mineiro", stars: 5, goalkeeper: { name: "Everson", size: 6, speed: 7, punch: 6 }, batting_accuracy: 6 },
+                { id: 10, name: "Cruzeiro", stars: 4, goalkeeper: { name: "Rafael", size: 4, speed: 4, punch: 4 }, batting_accuracy: 4 },
+                { id: 11, name: "Fluminense", stars: 4, goalkeeper: { name: "Fábio", size: 5, speed: 5, punch: 5 }, batting_accuracy: 4 },
+                { id: 12, name: "Santos", stars: 5, goalkeeper: { name: "João Paulo", size: 5, speed: 6, punch: 5 }, batting_accuracy: 5 },
+                { id: 13, name: "Cebolinha FC", stars: 3, goalkeeper: { name: "Goleiro X", size: 3, speed: 3, punch: 3 }, batting_accuracy: 3 },
+                { id: 14, name: "América Mineiro", stars: 3, goalkeeper: { name: "Goleiro Y", size: 3, speed: 3, punch: 3 }, batting_accuracy: 3 },
+                { id: 15, name: "Bragantino", stars: 3, goalkeeper: { name: "Goleiro Z", size: 3, speed: 3, punch: 3 }, batting_accuracy: 3 },
+                { id: 16, name: "Fortaleza", stars: 3, goalkeeper: { name: "Goleiro A", size: 3, speed: 3, punch: 3 }, batting_accuracy: 3 }
+            ],
+            international_clubs: [
+                { id: 101, name: "Boca Juniors", stars: 8, goalkeeper: { name: "Rossi", size: 8, speed: 7, punch: 8 }, batting_accuracy: 7 },
+                { id: 102, name: "River Plate", stars: 8, goalkeeper: { name: "Armani", size: 8, speed: 8, punch: 8 }, batting_accuracy: 8 },
+                { id: 103, name: "Atlético Nacional", stars: 6, goalkeeper: { name: "Franco Herreros", size: 6, speed: 6, punch: 6 }, batting_accuracy: 6 },
+                { id: 104, name: "Junior Barranquilla", stars: 5, goalkeeper: { name: "Viera", size: 5, speed: 5, punch: 5 }, batting_accuracy: 5 },
+                { id: 105, name: "Colo-Colo", stars: 4, goalkeeper: { name: "Brayan", size: 4, speed: 4, punch: 4 }, batting_accuracy: 4 },
+                { id: 106, name: "Cerro Porteño", stars: 4, goalkeeper: { name: "Silva", size: 4, speed: 4, punch: 4 }, batting_accuracy: 4 },
+                { id: 107, name: "Peñol", stars: 3, goalkeeper: { name: "Goleiro", size: 3, speed: 3, punch: 3 }, batting_accuracy: 3 },
+                { id: 108, name: "Bolívar", stars: 3, goalkeeper: { name: "Goleiro", size: 3, speed: 3, punch: 3 }, batting_accuracy: 3 }
+            ],
+            world_clubs: [
+                { id: 201, name: "Real Madrid", stars: 10, goalkeeper: { name: "Courtois", size: 9, speed: 9, punch: 9 }, batting_accuracy: 9 },
+                { id: 202, name: "Barcelona", stars: 9, goalkeeper: { name: "Ter Stegen", size: 8, speed: 8, punch: 8 }, batting_accuracy: 8 },
+                { id: 203, name: "Bayern", stars: 9, goalkeeper: { name: "Neuer", size: 8, speed: 9, punch: 9 }, batting_accuracy: 8 },
+                { id: 204, name: "PSG", stars: 8, goalkeeper: { name: "Donnarumma", size: 8, speed: 7, punch: 8 }, batting_accuracy: 8 },
+                { id: 205, name: "Liverpool", stars: 8, goalkeeper: { name: "Alisson", size: 7, speed: 8, punch: 8 }, batting_accuracy: 7 },
+                { id: 206, name: "Manchester City", stars: 8, goalkeeper: { name: "Ederson", size: 7, speed: 8, punch: 7 }, batting_accuracy: 8 },
+                { id: 207, name: "Juventus", stars: 7, goalkeeper: { name: "Szczesny", size: 7, speed: 7, punch: 7 }, batting_accuracy: 7 },
+                { id: 208, name: "Milan", stars: 6, goalkeeper: { name: "Maignan", size: 6, speed: 6, punch: 6 }, batting_accuracy: 6 }
+            ],
+            asian_mexican: [
+                { id: 301, name: "Al Hilal", stars: 6, goalkeeper: { name: "Gikiewicz", size: 6, speed: 5, punch: 6 }, batting_accuracy: 5 },
+                { id: 302, name: "Al Nassr", stars: 5, goalkeeper: { name: "Al Owais", size: 5, speed: 5, punch: 5 }, batting_accuracy: 5 },
+                { id: 303, name: "América México", stars: 6, goalkeeper: { name: "Ochoa", size: 6, speed: 6, punch: 6 }, batting_accuracy: 6 },
+                { id: 304, name: "Monterrey", stars: 5, goalkeeper: { name: "Gonzalez", size: 5, speed: 5, punch: 5 }, batting_accuracy: 5 }
+            ]
+        };
+
+        // ==================== GAME STATE ====================
+        const gameState = {
+            season: 1,
+            currentChampionship: null, // 'national', 'libertadores', 'world'
+            playerClub: null,
+            playerGems: 0,
+            
+            // Match state
+            currentMatch: null,
+            homeTeam: null,
+            awayTeam: null,
+            homeScore: 0,
+            awayScore: 0,
+            currentPenalty: 0, // 1-5
+            isPlayerTurn: true, // true = batendo, false = defendendo
+            
+            // Match rounds
+            homeHistory: [], // [{ shot: 'goal'|'miss'|'save', penalty: 1 }]
+            awayHistory: [],
+            
+            // Drag state
+            isDragging: false,
+            dragStartX: 0,
+            dragStartY: 0,
+            dragEndX: 0,
+            dragEndY: 0,
+            
+            // Goalkeeper choice
+            goalkeeperChoice: null,
+            
+            // Upgrades
+            golkeeperUpgrades: 0,
+            battingUpgrades: 0,
+
+            // Standings
+            nationalStandings: [],
+            libertadoresStandings: [],
+            libertadoresQualified: false,
+            
+            init() {
+                this.playerClub = null;
+                this.playerGems = 10;
+                this.season = 1;
+                this.currentChampionship = null;
+                this.nationalStandings = [];
+                this.libertadoresStandings = [];
+                this.libertadoresQualified = false;
+                this.golkeeperUpgrades = 0;
+                this.battingUpgrades = 0;
+                this.updateUI();
+                this.saveGame();
+            },
+
+            showClubSelection() {
+                this.screen('clubs-screen');
+                const grid = document.getElementById('clubs-grid');
+                grid.innerHTML = '';
+                database.clubs.forEach(club => {
+                    const card = document.createElement('div');
+                    card.className = 'club-card';
+                    card.innerHTML = `
+                        <div class="club-name">${club.name}</div>
+                        <div class="club-stars">${'⭐'.repeat(club.stars)}</div>
+                        <div class="club-goalkeeper">${club.goalkeeper.name}</div>
+                    `;
+                    card.onclick = () => this.selectClub(club.id);
+                    grid.appendChild(card);
+                });
+            },
+
+            selectClub(clubId) {
+                this.playerClub = database.clubs.find(c => c.id === clubId);
+                this.initNationalChampionship();
+                this.updateUI();
+                this.saveGame();
+            },
+
+            initNationalChampionship() {
+                this.currentChampionship = 'national';
+                this.nationalStandings = this.generateStandings(database.clubs);
+                this.startNationalMatch();
+            },
+
+            generateStandings(clubs) {
+                return clubs.map((club, idx) => ({
+                    ...club,
+                    points: 0,
+                    wins: 0,
+                    losses: 0,
+                    rank: idx + 1
+                }));
+            },
+
+            startNationalMatch() {
+                const standings = this.nationalStandings;
+                const playerRank = standings.findIndex(c => c.id === this.playerClub.id);
+                
+                // Simulate oitavas - cada rodada elimina metade
+                let round = Math.log2(standings.length);
+                
+                // Gera oponente
+                let opponent = this.generateOpponent(standings, this.playerClub);
+                
+                this.startMatch(this.playerClub, opponent);
+            },
+
+            generateOpponent(standings, playerClub) {
+                const others = standings.filter(c => c.id !== playerClub.id);
+                return others[Math.floor(Math.random() * others.length)];
+            },
+
+            startMatch(home, away) {
+                this.homeTeam = JSON.parse(JSON.stringify(home));
+                this.awayTeam = JSON.parse(JSON.stringify(away));
+                this.homeScore = 0;
+                this.awayScore = 0;
+                this.currentPenalty = 1;
+                this.isPlayerTurn = true;
+                this.homeHistory = [];
+                this.awayHistory = [];
+                this.goalkeeperChoice = null;
+                
+                this.screen('match-screen');
+                this.updateMatchUI();
+                this.resetField();
+            },
+
+            startPenalty() {
+                this.goalkeeperChoice = null;
+                document.getElementById('goalkeeper-choice-container').style.display = 'none';
+                document.getElementById('action-message').textContent = '';
+                this.resetField();
+                
+                if (this.isPlayerTurn) {
+                    document.getElementById('action-message').textContent = '⚽ PREPARE O CHUTE - Arraste o ponto de bola';
+                } else {
+                    document.getElementById('action-message').textContent = '🛡️ ESCOLHA SUA DEFESA';
+                    document.getElementById('goalkeeper-choice-container').style.display = 'block';
+                }
+            },
+
+            resetField() {
+                const field = document.getElementById('football-field');
+                const ball = document.getElementById('ball');
+                const goalkeeper = document.getElementById('goalkeeper');
+                
+                ball.style.bottom = '40px';
+                ball.style.left = '50%';
+                ball.style.opacity = '1';
+                
+                goalkeeper.style.left = '50%';
+                goalkeeper.style.transform = 'translateX(-50%)';
+                
+                field.addEventListener('mousedown', (e) => this.handleBallDragStart(e));
+                field.addEventListener('mousemove', (e) => this.handleBallDragMove(e));
+                field.addEventListener('mouseup', () => this.handleBallDragEnd());
+                field.addEventListener('touchstart', (e) => this.handleBallDragStart(e));
+                field.addEventListener('touchmove', (e) => this.handleBallDragMove(e));
+                field.addEventListener('touchend', () => this.handleBallDragEnd());
+                
+                this.startPenalty();
+            },
+
+            handleBallDragStart(e) {
+                if (!this.isPlayerTurn) return;
+                
+                const rect = document.getElementById('football-field').getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                
+                this.dragStartX = clientX - rect.left;
+                this.dragStartY = clientY - rect.top;
+                this.isDragging = true;
+                document.getElementById('dragging-indicator').style.display = 'block';
+            },
+
+            handleBallDragMove(e) {
+                if (!this.isDragging || !this.isPlayerTurn) return;
+                
+                const rect = document.getElementById('football-field').getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                
+                this.dragEndX = clientX - rect.left;
+                this.dragEndY = clientY - rect.top;
+                
+                const dx = this.dragEndX - this.dragStartX;
+                const dy = this.dragEndY - this.dragStartY;
+                
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                const indicator = document.getElementById('dragging-indicator');
+                indicator.style.transform = `rotate(${angle}deg)`;
+                
+                const force = Math.min(distance / 100, 1);
+                document.getElementById('force-fill').style.width = (force * 100) + '%';
+            },
+
+            handleBallDragEnd() {
+                if (!this.isDragging) return;
+                
+                this.isDragging = false;
+                document.getElementById('dragging-indicator').style.display = 'none';
+                
+                const dx = this.dragEndX - this.dragStartX;
+                const dy = this.dragEndY - this.dragStartY;
+                
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const force = Math.min(distance / 100, 1);
+                
+                if (force < 0.1) return; // Muito fraco, ignora
+                
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                this.executePenalty(angle, force);
+            },
+
+            executePenalty(angle, force) {
+                if (!this.isPlayerTurn) return;
+                
+                this.isPlayerTurn = false;
+                document.getElementById('action-message').textContent = '⏳ Processando...';
+                
+                // Calcular direção com erro
+                const playerAccuracy = this.homeTeam.batting_accuracy;
+                const maxError = 15 - (playerAccuracy * 1.5); // Max erro decreases with accuracy
+                const error = (Math.random() - 0.5) * maxError;
+                const finalAngle = angle + error;
+                
+                // Simular movimento da bola
+                this.animateBallShot(finalAngle, force, (shotResult) => {
+                    setTimeout(() => {
+                        this.simulateGoalkeeperDefense(shotResult, force);
+                    }, 600);
+                });
+            },
+
+            animateBallShot(angle, force, callback) {
+                const ball = document.getElementById('ball');
+                const field = document.getElementById('football-field');
+                const rect = field.getBoundingClientRect();
+                
+                const startX = rect.width / 2;
+                const startY = rect.height - 60;
+                
+                const distance = force * 150 + 50;
+                const rad = angle * Math.PI / 180;
+                const endX = startX + Math.cos(rad) * distance;
+                const endY = startY - Math.sin(rad) * distance;
+                
+                const duration = 400;
+                const start = Date.now();
+                
+                const animate = () => {
+                    const elapsed = Date.now() - start;
+                    const progress = Math.min(elapsed / duration, 1);
+                    
+                    ball.style.left = (50 + (endX - rect.width / 2) / rect.width * 100) + '%';
+                    ball.style.bottom = ((startY - endY) * progress + (rect.height - startY)) + 'px';
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        const goalX = endX;
+                        const goalWidth = 120;
+                        const goalStart = (rect.width - goalWidth) / 2;
+                        const goalEnd = goalStart + goalWidth;
+                        
+                        let result = 'goal';
+                        if (goalX < goalStart || goalX > goalEnd || endY > 80) {
+                            result = 'miss';
+                        }
+                        
+                        callback(result);
+                    }
+                };
+                
+                animate();
+            },
+
+            simulateGoalkeeperDefense(shotResult, force) {
+                if (shotResult === 'miss') {
+                    this.homeHistory.push({ shot: 'miss', penalty: this.currentPenalty });
+                    this.showMessage('ERROU! ❌');
+                    setTimeout(() => this.nextPenalty(), 1500);
+                    return;
+                }
+                
+                // Goleiro escolhe direção aleatória
+                const choices = ['left', 'center', 'right'];
+                const goalkeeperChoice = choices[Math.floor(Math.random() * choices.length)];
+                
+                this.animateGoalkeeperDive(goalkeeperChoice);
+                
+                setTimeout(() => {
+                    let saved = false;
+                    
+                    // Calcular se defendeu
+                    if (goalkeeperChoice === 'center') {
+                        saved = true;
+                    } else if (goalkeeperChoice === 'left' && Math.random() < 0.4) {
+                        saved = true;
+                    } else if (goalkeeperChoice === 'right' && Math.random() < 0.4) {
+                        saved = true;
+                    }
+                    
+                    if (saved) {
+                        this.homeHistory.push({ shot: 'save', penalty: this.currentPenalty });
+                        this.showMessage('DEFESA! 🛡️');
+                        document.getElementById('ball').style.opacity = '0.5';
+                    } else {
+                        this.homeHistory.push({ shot: 'goal', penalty: this.currentPenalty });
+                        this.homeScore++;
+                        this.showMessage('GOL! ⚽');
+                    }
+                    
+                    setTimeout(() => this.nextPenalty(), 1500);
+                }, 400);
+            },
+
+            animateGoalkeeperDive(direction) {
+                const goalkeeper = document.getElementById('goalkeeper');
+                const field = document.getElementById('football-field');
+                const rect = field.getBoundingClientRect();
+                
+                let targetX;
+                if (direction === 'left') {
+                    targetX = 20;
+                } else if (direction === 'right') {
+                    targetX = rect.width - 50;
+                } else {
+                    targetX = rect.width / 2;
+                }
+                
+                const duration = 300;
+                const start = Date.now();
+                
+                const animate = () => {
+                    const elapsed = Date.now() - start;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const easeProgress = progress < 0.5 ? 2 * progress * progress : -1 + (4 - 2 * progress) * progress;
+                    
+                    const currentX = (rect.width / 2) + (targetX - rect.width / 2) * easeProgress;
+                    goalkeeper.style.left = (currentX / rect.width * 100) + '%';
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    }
+                };
+                
+                animate();
+            },
+
+            showMessage(msg) {
+                document.getElementById('action-message').textContent = msg;
+            },
+
+            nextPenalty() {
+                this.currentPenalty++;
+                this.updateMatchUI();
+                
+                // Verificar se terminou a fase de 5 cobranças
+                if (this.currentPenalty > 5) {
+                    this.checkMatchResult();
+                    return;
+                }
+                
+                // Alternar turno
+                this.isPlayerTurn = !this.isPlayerTurn;
+                
+                if (this.isPlayerTurn) {
+                    this.resetField();
+                } else {
+                    // IA marca gol ou erra
+                    setTimeout(() => {
+                        const aiResult = Math.random() < (0.6 + this.awayTeam.batting_accuracy * 0.04) ? 'goal' : 'miss';
+                        
+                        if (aiResult === 'goal') {
+                            this.awayScore++;
+                            this.showMessage('IA MARCOU! ⚽');
+                        } else {
+                            this.showMessage('IA ERROU! ❌');
+                        }
+                        
+                        this.awayHistory.push({ shot: aiResult, penalty: this.currentPenalty });
+                        
+                        setTimeout(() => {
+                            this.isPlayerTurn = true;
+                            this.nextPenalty();
+                        }, 1500);
+                    }, 1000);
+                }
+            },
+
+            checkMatchResult() {
+                const homeGoals = this.homeHistory.filter(h => h.shot === 'goal').length;
+                const awayGoals = this.awayHistory.filter(a => a.shot === 'goal').length;
+                
+                if (homeGoals > awayGoals) {
+                    this.endMatch('win');
+                } else if (homeGoals < awayGoals) {
+                    this.endMatch('loss');
+                } else {
+                    // Morte súbita
+                    this.startSuddenDeath();
+                }
+            },
+
+            startSuddenDeath() {
+                this.currentPenalty = 6;
+                this.showMessage('🔥 MORTE SÚBITA!');
+                setTimeout(() => {
+                    this.isPlayerTurn = true;
+                    this.nextPenalty();
+                }, 1500);
+            },
+
+            endMatch(result) {
+                this.screen('result-screen');
+                
+                const homeGoals = this.homeHistory.filter(h => h.shot === 'goal').length;
+                const awayGoals = this.awayHistory.filter(a => a.shot === 'goal').length;
+                
+                const resultTitle = document.getElementById('result-title');
+                const resultDetails = document.getElementById('result-details');
+                
+                if (result === 'win') {
+                    resultTitle.textContent = '🎉 VITÓRIA!';
+                    resultTitle.className = 'result-title result-win';
+                    this.playerGems += 10;
+                } else {
+                    resultTitle.textContent = '😢 DERROTA!';
+                    resultTitle.className = 'result-title result-loss';
+                }
+                
+                resultDetails.innerHTML = `
+                    <div class="result-detail-line"><strong>${this.homeTeam.name}</strong> ${homeGoals}</div>
+                    <div class="result-detail-line"><strong>${this.awayTeam.name}</strong> ${awayGoals}</div>
+                    <div class="result-detail-line" style="margin-top: 10px; color: #ffd700;">💎 +10 Gems</div>
+                `;
+                
+                this.updateUI();
+                this.saveGame();
+            },
+
+            setGoalkeeperChoice(choice) {
+                this.goalkeeperChoice = choice;
+                
+                // Update UI
+                document.querySelectorAll('.goalkeeper-btn').forEach(btn => btn.classList.remove('selected'));
+                event.target.classList.add('selected');
+                
+                // Execute defesa
+                setTimeout(() => {
+                    document.getElementById('action-message').textContent = '⏳ Processando defesa...';
+                    
+                    this.animateGoalkeeperDive(choice);
+                    
+                    setTimeout(() => {
+                        const shotForce = Math.random() * 0.8 + 0.2;
+                        const shotAngle = Math.random() * 360;
+                        
+                        let saved = false;
+                        if (choice === 'center') {
+                            saved = Math.random() < 0.7;
+                        } else {
+                            saved = Math.random() < 0.4;
+                        }
+                        
+                        if (saved) {
+                            this.showMessage('DEFESA! 🛡️');
+                            this.awayHistory.push({ shot: 'save', penalty: this.currentPenalty });
+                        } else {
+                            this.showMessage('GOL! ⚽');
+                            this.awayScore++;
+                            this.awayHistory.push({ shot: 'goal', penalty: this.currentPenalty });
+                        }
+                        
+                        setTimeout(() => {
+                            this.isPlayerTurn = true;
+                            this.nextPenalty();
+                        }, 1500);
+                    }, 400);
+                }, 500);
+            },
+
+            handleResultContinue() {
+                // Lógica para próximo match ou ir para upgrade
+                this.showUpgrades();
+            },
+
+            showUpgrades() {
+                this.screen('upgrade-screen');
+                const container = document.getElementById('upgrades-container');
+                container.innerHTML = `
+                    <div class="upgrade-card">
+                        <div class="upgrade-title">🧤 Melhoria do Goleiro</div>
+                        <div class="upgrade-description">Aumenta o tamanho, velocidade e força de espalmada do goleiro</div>
+                        <div class="upgrade-stats">
+                            Nível: ${this.golkeeperUpgrades}<br>
+                            Tamanho: +${this.golkeeperUpgrades}<br>
+                            Velocidade: +${this.golkeeperUpgrades}
+                        </div>
+                        <div class="upgrade-footer">
+                            <div class="upgrade-cost">💎 ${this.getUpgradeCost(this.golkeeperUpgrades)}</div>
+                            <button class="btn-primary btn-small" onclick="gameState.buyUpgrade('goalkeeper')">COMPRAR</button>
+                        </div>
+                    </div>
+                    <div class="upgrade-card">
+                        <div class="upgrade-title">⚽ Melhoria dos Batedores</div>
+                        <div class="upgrade-description">Aumenta a precisão e taxa de acerto dos batedores</div>
+                        <div class="upgrade-stats">
+                            Nível: ${this.battingUpgrades}<br>
+                            Precisão: +${this.battingUpgrades}<br>
+                            Acurácia: +${this.battingUpgrades}%
+                        </div>
+                        <div class="upgrade-footer">
+                            <div class="upgrade-cost">💎 ${this.getUpgradeCost(this.battingUpgrades)}</div>
+                            <button class="btn-primary btn-small" onclick="gameState.buyUpgrade('batting')">COMPRAR</button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            getUpgradeCost(level) {
+                return 5 * Math.pow(1.5, level);
+            },
+
+            buyUpgrade(type) {
+                const cost = this.getUpgradeCost(type === 'goalkeeper' ? this.golkeeperUpgrades : this.battingUpgrades);
+                
+                if (this.playerGems >= cost) {
+                    this.playerGems -= cost;
+                    
+                    if (type === 'goalkeeper') {
+                        this.golkeeperUpgrades++;
+                        this.playerClub.goalkeeper.size += 1;
+                        this.playerClub.goalkeeper.speed += 1;
+                        this.playerClub.goalkeeper.punch += 1;
+                    } else {
+                        this.battingUpgrades++;
+                        this.playerClub.batting_accuracy += 1;
+                    }
+                    
+                    this.updateUI();
+                    this.saveGame();
+                    this.showUpgrades();
+                } else {
+                    this.showModal('Gems insuficientes!', 'Você precisa de mais Gems para fazer esta compra.');
+                }
+            },
+
+            showStandings() {
+                this.screen('standings-screen');
+                const container = document.getElementById('standings-container');
+                
+                const standings = this.nationalStandings.slice(0, 8);
+                container.innerHTML = standings.map((club, idx) => `
+                    <div class="standings-row">
+                        <div class="standings-position">${idx + 1}</div>
+                        <div class="standings-name">${club.name}</div>
+                        <div class="standings-points">${'⭐'.repeat(club.stars)}</div>
+                    </div>
+                `).join('');
+            },
+
+            updateMatchUI() {
+                document.getElementById('home-team-name').textContent = this.homeTeam.name;
+                document.getElementById('home-team-stars').textContent = '⭐ '.repeat(this.homeTeam.stars).trim();
+                document.getElementById('away-team-name').textContent = this.awayTeam.name;
+                document.getElementById('away-team-stars').textContent = '⭐ '.repeat(this.awayTeam.stars).trim();
+                document.getElementById('penalty-counter').textContent = `Pênalti ${this.currentPenalty}/5`;
+            },
+
+            updateUI() {
+                if (this.playerClub) {
+                    document.getElementById('team-display').textContent = this.playerClub.name;
+                } else {
+                    document.getElementById('team-display').textContent = '-';
+                }
+                
+                document.getElementById('season-display').textContent = `Temporada ${this.season}`;
+                document.getElementById('championship-display').textContent = this.currentChampionship === 'national' ? 'Copa Nacional' : this.currentChampionship === 'libertadores' ? 'Libertadores' : 'Mundial';
+                document.getElementById('gems-count').textContent = Math.floor(this.playerGems);
+            },
+
+            screen(screenId) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(screenId).classList.add('active');
+            },
+
+            goToMenu() {
+                this.screen('menu-screen');
+            },
+
+            showModal(title, message) {
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-message').textContent = message;
+                document.getElementById('confirmation-modal').classList.add('active');
+                
+                document.getElementById('modal-confirm-btn').onclick = () => {
+                    this.closeModal();
+                };
+            },
+
+            closeModal() {
+                document.getElementById('confirmation-modal').classList.remove('active');
+            },
+
+            saveGame() {
+                const saveData = {
+                    season: this.season,
+                    playerClub: this.playerClub,
+                    playerGems: this.playerGems,
+                    golkeeperUpgrades: this.golkeeperUpgrades,
+                    battingUpgrades: this.battingUpgrades
+                };
+                localStorage.setItem('penaltyEmpireSave', JSON.stringify(saveData));
+            },
+
+            loadGame() {
+                const saved = localStorage.getItem('penaltyEmpireSave');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    this.season = data.season;
+                    this.playerClub = data.playerClub;
+                    this.playerGems = data.playerGems;
+                    this.golkeeperUpgrades = data.golkeeperUpgrades;
+                    this.battingUpgrades = data.battingUpgrades;
+                    this.updateUI();
+                    this.initNationalChampionship();
+                } else {
+                    this.showClubSelection();
+                }
+            }
+        };
+
+        // Iniciar jogo
+        gameState.init();
+    </script>
+</body>
+</html>
